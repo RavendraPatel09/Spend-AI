@@ -5,3 +5,45 @@
 **Approach:** Defined problem statement, target users, MVP vs. stretch features, user stories, non-functional requirements, out-of-scope items, and success metrics in `PRD.md`; justified Next.js App Router + TailwindCSS + PostgreSQL + Prisma + NextAuth + OpenAI (with fallback) + Jest/RTL/Playwright in `tech-stack.md`; created a 34-case test matrix covering auth, transactions, AI categorization, dashboard, budgets, alerts, chat, security, performance, and responsiveness in `test-cases.md`.
 **Output:** `PRD.md`, `tech-stack.md`, `test-cases.md`, `log.md`, `prompt.md`.
 **Status:** Done
+
+### [2026-12-21] Phase 2: Scaffolding & Data Model
+**Instruction/Goal:** Initialize Next.js App Router, TypeScript, TailwindCSS, Prisma PostgreSQL schema, ESLint/Prettier, Jest, Playwright, and GitHub Actions CI.
+**Approach:** Created configuration files, `.env.example`, `prisma/schema.prisma` (User, Account, Session, VerificationToken, Category, Transaction, CategoryRule, Budget, Alert, ChatMessage), and `prisma/seed.ts`.
+**Output:** Project scaffold, CI workflow, and complete Prisma data model with seed script.
+**Status:** Done
+
+### [2026-12-21] MVP Feature 1: Authentication (Email + Google OAuth)
+**Instruction/Goal:** Implement email/password auth and Google OAuth with strict per-user data isolation.
+**Approach:** Configured NextAuth v4 (`src/lib/auth.ts`) with JWT sessions, bcrypt password hashing (cost 12), conditional GoogleProvider, `/api/auth/register` with Zod validation, and login/register pages.
+**Output:** Working auth routes, protected dashboard layout, and integration tests covering TC-AUTH-01 to TC-AUTH-04.
+**Status:** Done
+
+### [2026-12-21] MVP Feature 2: Transaction Input (Manual & CSV Upload)
+**Instruction/Goal:** Support manual transaction entry and bank statement CSV upload with validation and security sanitization.
+**Approach:** Built `src/lib/csv-parser.ts` using PapaParse with flexible headers, split Debit/Credit support, formula-injection neutralization, and 5 MB upload cap. Built CRUD + upload API routes and `/transactions` page.
+**Output:** Manual entry, CSV importer, searchable table, and unit/integration tests covering TC-TX-01 to TC-TX-07 and TC-SEC-03.
+**Status:** Done
+
+### [2026-12-21] MVP Feature 3: AI Auto-Categorization & Feedback Loop
+**Instruction/Goal:** Auto-categorize transactions using AI with a persistent user-correction feedback loop.
+**Approach:** Implemented `src/lib/categorizer.ts` with priority chain: user `CategoryRule` → CSV hint → OpenAI `gpt-4o-mini` → deterministic keyword fallback. Editing a transaction's category creates/updates a `CategoryRule` automatically.
+**Output:** Categorizer engine, batch `/api/transactions/categorize` endpoint, inline category selector, and tests covering TC-AI-01 to TC-AI-04.
+**Status:** Done
+
+### [2026-12-21] MVP Feature 4: Analytics Dashboard
+**Instruction/Goal:** Display spend by category, 6-month trend, and top merchants.
+**Approach:** Implemented `src/lib/analytics.ts`, `/api/dashboard`, and Recharts visualizations (donut chart, grouped bar chart, ranked merchant bars) with month selector and unread alert banner.
+**Output:** Responsive dashboard page and unit/performance tests covering TC-DASH-01 to TC-DASH-04 and TC-PERF-01.
+**Status:** Done
+
+### [2026-12-21] MVP Features 5 & 6: Budget Goals & Smart Alerts (80% / 100%)
+**Instruction/Goal:** Enable monthly category budgets with progress bars and deduplicated alerts at 80% and 100%.
+**Approach:** Built `src/lib/budgets.ts` with pure progress/threshold evaluation and `syncUserBudgetAlerts()` using Prisma unique upsert constraint `(userId, categoryId, month, threshold)` to guarantee zero duplicates. Built `/budgets` and `/alerts` pages with `BudgetProgressCard` and `AlertCard`.
+**Output:** Full budget & smart alert workflow and tests covering TC-BUD-01 to TC-BUD-03 and TC-ALERT-01 to TC-ALERT-04.
+**Status:** Done
+
+### [2026-12-21] MVP Feature 7: RAG-Style AI Chat Assistant
+**Instruction/Goal:** Answer natural-language questions over aggregated user financial data.
+**Approach:** Built `src/lib/chat-rag.ts` to compute compact financial context summaries (never raw DB dumps) with up to 10 relevant transactions, OpenAI API integration, and deterministic grounded fallback. Persisted history in `ChatMessage`.
+**Output:** `/api/chat` route, `/chat` UI with suggested prompts & history clear, and tests covering TC-CHAT-01 to TC-CHAT-03.
+**Status:** Done
