@@ -82,4 +82,4 @@
 - Built `/chat` with grounded Q&A thread, starter prompts, and a transparent "Context scope" side panel highlighting aggregated-only prompts.
 - Added `TC-FE-01` to `test-cases.md`.
 **Output:** `frontend/src/components/auth/{AuthSplitLayout,SignupForm}.tsx`, `frontend/src/components/shell/AppShell.tsx`, `frontend/src/lib/sample-data.ts`, `frontend/src/app/(auth)/signup/page.tsx`, `frontend/src/app/(app)/{layout,dashboard/page,transactions/page,budgets/page,chat/page}.tsx`.
-**Status:** Done (verifying typecheck & lint)
+**Status:** Done (typecheck & lint passed: 0 errors, 0 warnings)
