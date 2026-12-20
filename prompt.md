@@ -53,3 +53,20 @@
 **Approach:** Recorded Rule 0.5 in `log.md` and `prompt.md`; will enforce this read-before-build and log-after-build cycle on every subsequent task and fix.
 **Output:** Updated `log.md` and `prompt.md`.
 **Status:** Done
+
+### [2026-12-21] Frontend Build — Setup, Design System & Login Page (`frontend/`)
+**Instruction/Goal:** Read all five docs (Rule 0.5), research & cite popular maintained libraries, declare a distinctive font pairing and warm non-default color palette, scaffold `frontend/` (Next.js App Router + TypeScript + TailwindCSS + ESLint/Prettier), create shared UI primitives (`Button`, `Input`, `Card`, `Badge`), and build Screen 1: the Login page.
+**Conflict Flagged:** `tech-stack.md` documents a unified root Next.js full-stack structure (`src/`), whereas this request creates a standalone `frontend/` Next.js app. Built `frontend/` as explicitly requested and flagged the conflict for confirmation.
+**Libraries Chosen (verified via search):**
+- `react-hook-form` (https://github.com/react-hook-form/react-hook-form) + `@hookform/resolvers` (~45k stars, active, minimal re-renders)
+- `zod` (https://github.com/colinhacks/zod) (~45k stars, TypeScript-first schema validation)
+- `lucide-react` (https://github.com/lucide-icons/lucide) (~26.6k stars, active icon set)
+- `clsx` (https://github.com/lukeed/clsx) + `tailwind-merge` (https://github.com/dcastil/tailwind-merge) (~5.7k stars, Tailwind v4 ready)
+- `sonner` (https://github.com/emilkowalski/sonner) (~13k+ stars, crisp accessible toasts)
+- `motion` (https://github.com/motiondivision/motion) (~36.9k stars, formerly Framer Motion, declarative animations with reduced-motion support)
+**Design Decisions:**
+- **Font Pairing:** `Fraunces` (editorial serif headings) + `DM Sans` (clean body & tabular numerals) loaded via `next/font/google`.
+- **Color Palette:** Warm alabaster canvas (`#F6F3EE`), soft ivory surface (`#FFFEFB`), warm stone muted (`#ECE7DF`), charcoal-espresso ink (`#1C1917`), hairline borders (`#DED8CE`), **Deep Forest Pine** accent (`#1B4332`), success (`#2D6A4F`), warning (`#B45309`), danger (`#9F1239`).
+- **Layout:** Asymmetric 42%/58% editorial split on desktop, crisp stacked mobile layout (`375px+`), hairline borders over heavy shadows, zero gradient templates.
+**Output:** `frontend/` config, `src/components/ui/*`, `src/lib/validation/auth.ts`, `src/components/auth/LoginForm.tsx`, `src/components/auth/GoogleIcon.tsx`, `src/app/(auth)/login/page.tsx`, `src/app/page.tsx`, and `TC-AUTH-05` in `test-cases.md`.
+**Status:** Done (pending `npm install` + lint/typecheck verification)

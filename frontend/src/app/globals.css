@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, Cambria, serif;
+
+  /* Intentional warm-ledger palette */
+  --color-canvas: #f6f3ee;
+  --color-surface: #fffefb;
+  --color-surface-muted: #ece7df;
+  --color-ink: #1c1917;
+  --color-ink-muted: #57534e;
+  --color-ink-subtle: #78716c;
+  --color-line: #ded8ce;
+  --color-line-strong: #c8bfb2;
+
+  /* Finance & trust accent: Deep Forest Pine */
+  --color-pine: #1b4332;
+  --color-pine-hover: #143225;
+  --color-pine-soft: #e6efea;
+
+  /* Supporting semantic tones */
+  --color-success: #2d6a4f;
+  --color-success-soft: #e8f3ee;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #9f1239;
+  --color-danger-soft: #fff1f2;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp, accessible focus rings aligned with Deep Forest Pine */
+:focus-visible {
+  outline: 2px solid #1b4332;
+  outline-offset: 2px;
+}
