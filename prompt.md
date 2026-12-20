@@ -89,3 +89,12 @@
 **Approach:** Verified zero `.env` or secret strings exist in the repo; confirmed Zod validation and `where: { userId }` scoping across API routes (and verified isolation in `tests/integration/api-security.test.ts`). Added `src/lib/rate-limit.ts`, JWT session expiration (`maxAge: 7d`, `updateAge: 24h`), auth throttling, `src/middleware.ts` CORS allowlist, security headers in both `next.config.ts` files, and `TC-SEC-04` / `TC-SEC-05`.
 **Output:** `src/lib/rate-limit.ts`, `src/middleware.ts`, updated `src/lib/auth.ts`, `src/app/api/auth/register/route.ts`, `next.config.ts`, `frontend/next.config.ts`, `tests/unit/rate-limit.test.ts`.
 **Status:** Done
+
+### [2026-12-21] Prompt 6 — Pre-Deploy Gate, Observability Foundations & Documentation
+**Instruction/Goal:** Perform pre-deploy checks against `PRODUCTION-READINESS.md`, cross-check env vars, prepare health check, structured logging, error boundaries, `DEPLOYMENT.md`, and rollback plan before any production deploy.
+**Blockers Flagged (No Deploy Performed):**
+1. `frontend/` `npm audit` has 2 high advisories requiring major upgrades (`next` → 16.5.3, `zod` → 4.6.7).
+2. Root `npm install` / Jest / Playwright / `prisma migrate deploy` have not yet been executed against a clean clone and live Postgres DB.
+3. No Vercel / Supabase / Railway credentials, `DATABASE_URL`, `NEXTAUTH_SECRET`, or Sentry DSN are configured in this environment.
+**Output:** Updated `.env.example`, `frontend/.env.example`, `src/app/api/health/route.ts`, `src/lib/logger.ts`, `frontend/src/app/error.tsx`, `frontend/src/app/global-error.tsx`, `DEPLOYMENT.md`, `PRODUCTION-READINESS.md`.
+**Status:** Blocked on user decisions & hosting credentials (pre-deploy artifacts complete)
