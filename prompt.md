@@ -98,3 +98,13 @@
 3. No Vercel / Supabase / Railway credentials, `DATABASE_URL`, `NEXTAUTH_SECRET`, or Sentry DSN are configured in this environment.
 **Output:** Updated `.env.example`, `frontend/.env.example`, `src/app/api/health/route.ts`, `src/lib/logger.ts`, `frontend/src/app/error.tsx`, `frontend/src/app/global-error.tsx`, `DEPLOYMENT.md`, `PRODUCTION-READINESS.md`.
 **Status:** Blocked on user decisions & hosting credentials (pre-deploy artifacts complete)
+
+### [2026-12-21] Backend Build — Alignment Review, CSV Idempotency & Standard Error Helper
+**Instruction/Goal:** Read all five docs plus `frontend/` auth forms (Rule 0.5), align backend with `tech-stack.md` and `frontend/`, harden idempotent CSV uploads, and add a consistent API error helper.
+**Conflict / Alignment Note:** Per `tech-stack.md`, backend API routes live in `src/app/api/**` (Next.js App Router) with PostgreSQL + Prisma (`prisma/schema.prisma`) rather than a separate `backend/` directory, so all backend work stayed in `src/`.
+**Approach:**
+- Added `src/lib/api-error.ts` providing `{ error: { code, message } }` standardized error responses with no stack-trace leakage.
+- Added `src/lib/dedupe.ts` (`buildTransactionDedupeKey`, `dedupeTransactions`) and integrated it into `POST /api/transactions/upload` so re-uploading the same bank statement skips duplicates and reports `duplicateCount`, logged with `logEvent`.
+- Added unit tests in `tests/unit/dedupe.test.ts` and `TC-TX-08` in `test-cases.md`.
+**Output:** `src/lib/api-error.ts`, `src/lib/dedupe.ts`, updated `src/app/api/transactions/upload/route.ts`, `tests/unit/dedupe.test.ts`.
+**Status:** Done (migrations & root Jest suite still require live Postgres / root `node_modules`)

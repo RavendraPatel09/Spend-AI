@@ -3,10 +3,12 @@ import { requireUserId } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { MAX_CSV_BYTES } from '@/lib/constants';
 import { parseTransactionCsv } from '@/lib/csv-parser';
+import { dedupeTransactions } from '@/lib/dedupe';
 import { getUserCategories } from '@/lib/categories';
 import { categorizeTransaction } from '@/lib/categorizer';
 import { syncUserBudgetAlerts } from '@/lib/budgets';
 import { toMonthKey } from '@/lib/format';
+import { logEvent } from '@/lib/logger';
 
 export async function POST(req: Request) {
   const userId = await requireUserId();
@@ -54,20 +56,51 @@ export async function POST(req: Request) {
       );
     }
 
-    const [categories, userRules] = await Promise.all([
+    const [categories, userRules, existingTransactions] = await Promise.all([
       getUserCategories(userId),
       prisma.categoryRule.findMany({
         where: { userId },
         include: { category: { select: { slug: true } } },
       }),
+      prisma.transaction.findMany({
+        where: { userId },
+        select: { date: true, amount: true, merchant: true },
+      }),
     ]);
+
+    const { unique: uniqueRows, duplicateCount } = dedupeTransactions(
+      parsedRows,
+      existingTransactions.map((t) => ({
+        date: t.date,
+        amount: Number(t.amount),
+        merchant: t.merchant,
+      })),
+    );
+
+    if (uniqueRows.length === 0) {
+      logEvent({
+        level: 'info',
+        event: 'csv_upload_all_duplicates',
+        userId,
+        meta: { duplicateCount, skippedCount: errors.length },
+      });
+      return NextResponse.json(
+        {
+          importedCount: 0,
+          duplicateCount,
+          skippedCount: errors.length,
+          errors,
+        },
+        { status: 200 },
+      );
+    }
 
     const catBySlug = new Map(categories.map((c) => [c.slug, c]));
     const rules = userRules.map((r) => ({ pattern: r.pattern, categorySlug: r.category.slug }));
     const availableSlugs = categories.map((c) => c.slug);
 
     const recordsToCreate = await Promise.all(
-      parsedRows.map(async (row) => {
+      uniqueRows.map(async (row) => {
         const result = await categorizeTransaction({
           description: row.description,
           merchant: row.merchant,
@@ -99,9 +132,21 @@ export async function POST(req: Request) {
       await syncUserBudgetAlerts(userId, month);
     }
 
+    logEvent({
+      level: 'info',
+      event: 'csv_upload_completed',
+      userId,
+      meta: {
+        importedCount: recordsToCreate.length,
+        duplicateCount,
+        skippedCount: errors.length,
+      },
+    });
+
     return NextResponse.json(
       {
         importedCount: recordsToCreate.length,
+        duplicateCount,
         skippedCount: errors.length,
         errors,
       },
