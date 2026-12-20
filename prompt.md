@@ -47,3 +47,9 @@
 **Approach:** Built `src/lib/chat-rag.ts` to compute compact financial context summaries (never raw DB dumps) with up to 10 relevant transactions, OpenAI API integration, and deterministic grounded fallback. Persisted history in `ChatMessage`.
 **Output:** `/api/chat` route, `/chat` UI with suggested prompts & history clear, and tests covering TC-CHAT-01 to TC-CHAT-03.
 **Status:** Done
+
+### [2026-12-21] Adopt Rule 0.5 (Mandatory Read-Before-Build)
+**Instruction/Goal:** Require reading `PRD.md`, `tech-stack.md`, `test-cases.md`, `log.md`, and `prompt.md` before every code change, explicitly flagging any conflicts with the PRD or tech stack, and logging every change after testing.
+**Approach:** Recorded Rule 0.5 in `log.md` and `prompt.md`; will enforce this read-before-build and log-after-build cycle on every subsequent task and fix.
+**Output:** Updated `log.md` and `prompt.md`.
+**Status:** Done
