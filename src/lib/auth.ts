@@ -6,6 +6,7 @@ import { PrismaAdapter } from '@next-auth/prisma-adapter';
 import bcrypt from 'bcryptjs';
 import { prisma } from './db';
 import { ensureDefaultCategories } from './categories';
+import { checkRateLimit } from './rate-limit';
 
 const providers: NextAuthOptions['providers'] = [
   CredentialsProvider({
@@ -19,6 +20,16 @@ const providers: NextAuthOptions['providers'] = [
       const password = credentials?.password;
 
       if (!email || !password) return null;
+
+      // Throttle brute-force login attempts per account (10 per 15 min)
+      const limit = checkRateLimit({
+        key: `login:${email}`,
+        limit: 10,
+        windowMs: 15 * 60 * 1000,
+      });
+      if (!limit.allowed) {
+        return null;
+      }
 
       const user = await prisma.user.findUnique({ where: { email } });
       if (!user || !user.passwordHash) return null;
@@ -51,6 +62,8 @@ export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
   session: {
     strategy: 'jwt',
+    maxAge: 60 * 60 * 24 * 7, // 7 days
+    updateAge: 60 * 60 * 24, // refresh token daily
   },
   pages: {
     signIn: '/login',

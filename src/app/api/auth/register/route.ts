@@ -3,9 +3,23 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/db';
 import { registerSchema } from '@/lib/validation';
 import { ensureDefaultCategories } from '@/lib/categories';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const rate = checkRateLimit({
+      key: `register:${ip}`,
+      limit: 5,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: 'Too many signup attempts. Please try again later.' },
+        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } },
+      );
+    }
+
     const body = await req.json();
     const parsed = registerSchema.safeParse(body);
 

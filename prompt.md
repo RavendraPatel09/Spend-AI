@@ -83,3 +83,9 @@
 - Added `TC-FE-01` to `test-cases.md`.
 **Output:** `frontend/src/components/auth/{AuthSplitLayout,SignupForm}.tsx`, `frontend/src/components/shell/AppShell.tsx`, `frontend/src/lib/sample-data.ts`, `frontend/src/app/(auth)/signup/page.tsx`, `frontend/src/app/(app)/{layout,dashboard/page,transactions/page,budgets/page,chat/page}.tsx`.
 **Status:** Done (typecheck & lint passed: 0 errors, 0 warnings)
+
+### [2026-12-21] Production Readiness — Section 1: Security Hardening
+**Instruction/Goal:** Audit secrets, Zod validation, cross-user data isolation, auth sessions/rate-limiting, CORS, and dependency vulnerabilities.
+**Approach:** Verified zero `.env` or secret strings exist in the repo; confirmed Zod validation and `where: { userId }` scoping across API routes (and verified isolation in `tests/integration/api-security.test.ts`). Added `src/lib/rate-limit.ts`, JWT session expiration (`maxAge: 7d`, `updateAge: 24h`), auth throttling, `src/middleware.ts` CORS allowlist, security headers in both `next.config.ts` files, and `TC-SEC-04` / `TC-SEC-05`.
+**Output:** `src/lib/rate-limit.ts`, `src/middleware.ts`, updated `src/lib/auth.ts`, `src/app/api/auth/register/route.ts`, `next.config.ts`, `frontend/next.config.ts`, `tests/unit/rate-limit.test.ts`.
+**Status:** Done
