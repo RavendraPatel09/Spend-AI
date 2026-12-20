@@ -70,3 +70,16 @@
 - **Layout:** Asymmetric 42%/58% editorial split on desktop, crisp stacked mobile layout (`375px+`), hairline borders over heavy shadows, zero gradient templates.
 **Output:** `frontend/` config, `src/components/ui/*`, `src/lib/validation/auth.ts`, `src/components/auth/LoginForm.tsx`, `src/components/auth/GoogleIcon.tsx`, `src/app/(auth)/login/page.tsx`, `src/app/page.tsx`, and `TC-AUTH-05` in `test-cases.md`.
 **Status:** Done (pending `npm install` + lint/typecheck verification)
+
+### [2026-12-21] Frontend Build — Screens 2–6 (`signup`, `dashboard`, `transactions`, `budgets`, `chat`)
+**Instruction/Goal:** After re-reading all five project docs (Rule 0.5), complete the remaining frontend screens in the declared Build Order using the shared `frontend/` design system (Fraunces + DM Sans, `#F6F3EE` warm alabaster canvas, `#1B4332` Deep Forest Pine accent, hairline borders, `tabular-nums`).
+**Approach:**
+- Extracted `AuthSplitLayout.tsx` for consistent 42%/58% editorial auth screens and added `signupSchema` with password confirmation check.
+- Built `AppShell.tsx` with ruled `232px` sidebar, Escape-dismissible mobile drawer, and high-contrast active states.
+- Built `/dashboard` with ruled KPI strip (no shadow-card clutter), 6-month cash-flow bar chart, category distribution bars, top merchants table, and 80%/100% alert banner.
+- Built `/transactions` with manual entry form, 5 MB-guarded CSV upload selector, search/category filters, and inline category edits showing AI feedback-rule toast confirmations via Sonner.
+- Built `/budgets` with accessible `role="progressbar"` meters and semantic status badges (`#2D6A4F`, `#B45309`, `#9F1239`).
+- Built `/chat` with grounded Q&A thread, starter prompts, and a transparent "Context scope" side panel highlighting aggregated-only prompts.
+- Added `TC-FE-01` to `test-cases.md`.
+**Output:** `frontend/src/components/auth/{AuthSplitLayout,SignupForm}.tsx`, `frontend/src/components/shell/AppShell.tsx`, `frontend/src/lib/sample-data.ts`, `frontend/src/app/(auth)/signup/page.tsx`, `frontend/src/app/(app)/{layout,dashboard/page,transactions/page,budgets/page,chat/page}.tsx`.
+**Status:** Done (verifying typecheck & lint)
