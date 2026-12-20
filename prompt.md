@@ -108,3 +108,9 @@
 - Added unit tests in `tests/unit/dedupe.test.ts` and `TC-TX-08` in `test-cases.md`.
 **Output:** `src/lib/api-error.ts`, `src/lib/dedupe.ts`, updated `src/app/api/transactions/upload/route.ts`, `tests/unit/dedupe.test.ts`.
 **Status:** Done (migrations & root Jest suite still require live Postgres / root `node_modules`)
+
+### [2026-12-21] Marketing Website — Navbar & Hero (`frontend/src/app/(marketing)/`)
+**Instruction/Goal:** Read project docs and existing `frontend/` tokens, build the Marketing Navbar and Hero matching the established design system with specific product-grounded copy and a real ledger/chat preview, and stop to show progress before continuing.
+**Approach:** Reused `Fraunces` + `DM Sans`, warm alabaster `#F6F3EE` canvas, Deep Forest Pine `#1B4332` accent, hairline borders, and shared `Badge` component. Replaced root redirect with `app/(marketing)/page.tsx` containing `<title>`, meta description, Open Graph tags, accessible keyboard-navigable `MarketingNavbar`, and asymmetric `MarketingHero` with a real ledger + AI Coach Q&A mockup.
+**Output:** `frontend/src/components/marketing/MarketingNavbar.tsx`, `frontend/src/components/marketing/MarketingHero.tsx`, `frontend/src/app/(marketing)/page.tsx`.
+**Status:** Done (stopped after Hero + Navbar for review before building remaining sections)
