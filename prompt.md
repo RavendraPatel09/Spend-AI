@@ -114,3 +114,9 @@
 **Approach:** Reused `Fraunces` + `DM Sans`, warm alabaster `#F6F3EE` canvas, Deep Forest Pine `#1B4332` accent, hairline borders, and shared `Badge` component. Replaced root redirect with `app/(marketing)/page.tsx` containing `<title>`, meta description, Open Graph tags, accessible keyboard-navigable `MarketingNavbar`, and asymmetric `MarketingHero` with a real ledger + AI Coach Q&A mockup.
 **Output:** `frontend/src/components/marketing/MarketingNavbar.tsx`, `frontend/src/components/marketing/MarketingHero.tsx`, `frontend/src/app/(marketing)/page.tsx`.
 **Status:** Done (stopped after Hero + Navbar for review before building remaining sections)
+
+### [2026-12-21] Complete README Documentation
+**Instruction/Goal:** Write a thorough, accurate `README.md` reflecting everything built in the repository.
+**Approach:** Documented features, dual `frontend/` + root `src/` layout, verified library links, Fraunces/DM Sans design tokens, quickstart commands for both preview and full-stack modes, env var names only, test commands, deployment/readiness links, and known limitations.
+**Output:** Updated `README.md`.
+**Status:** Done
