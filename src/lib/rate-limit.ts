@@ -1,8 +1,25 @@
+import { NextResponse } from 'next/server';
+
 export interface RateLimitResult {
   allowed: boolean;
+  limit: number;
   remaining: number;
   retryAfterSeconds: number;
 }
+
+export interface RateLimitPreset {
+  limit: number;
+  windowMs: number;
+}
+
+export const RATE_LIMITS = {
+  authRegister: { limit: 5, windowMs: 15 * 60 * 1000 },
+  authLogin: { limit: 10, windowMs: 15 * 60 * 1000 },
+  upload: { limit: 10, windowMs: 10 * 60 * 1000 },
+  categorize: { limit: 10, windowMs: 10 * 60 * 1000 },
+  chat: { limit: 20, windowMs: 60 * 1000 },
+  api: { limit: 60, windowMs: 60 * 1000 },
+} satisfies Record<string, RateLimitPreset>;
 
 interface Bucket {
   timestamps: number[];
@@ -11,7 +28,7 @@ interface Bucket {
 const store = new Map<string, Bucket>();
 
 /**
- * Sliding-window in-memory rate limiter for auth & sensitive endpoints.
+ * Sliding-window in-memory rate limiter for auth, AI, upload, and API routes.
  * For multi-instance horizontal scaling, swap this backing store for Redis/Upstash.
  */
 export function checkRateLimit(params: {
@@ -32,6 +49,7 @@ export function checkRateLimit(params: {
     store.set(params.key, { timestamps: active });
     return {
       allowed: false,
+      limit: params.limit,
       remaining: 0,
       retryAfterSeconds,
     };
@@ -42,9 +60,36 @@ export function checkRateLimit(params: {
 
   return {
     allowed: true,
+    limit: params.limit,
     remaining: Math.max(0, params.limit - active.length),
     retryAfterSeconds: 0,
   };
+}
+
+export function rateLimitHeaders(result: RateLimitResult): Record<string, string> {
+  const headers: Record<string, string> = {
+    'X-RateLimit-Limit': String(result.limit),
+    'X-RateLimit-Remaining': String(result.remaining),
+  };
+  if (!result.allowed) {
+    headers['Retry-After'] = String(result.retryAfterSeconds);
+  }
+  return headers;
+}
+
+export function rateLimitResponse(
+  result: RateLimitResult,
+  message = 'Too many requests. Please try again later.',
+) {
+  return NextResponse.json(
+    {
+      error: {
+        code: 'RATE_LIMITED',
+        message,
+      },
+    },
+    { status: 429, headers: rateLimitHeaders(result) },
+  );
 }
 
 export function getClientIp(req: Request): string {

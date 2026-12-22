@@ -4,6 +4,8 @@ import { prisma } from '@/lib/db';
 import { chatRequestSchema } from '@/lib/validation';
 import { currentMonthKey, getMonthBounds, getRecentMonthKeys } from '@/lib/format';
 import { answerFinancialQuestion, buildFinancialContext } from '@/lib/chat-rag';
+import { checkRateLimit, RATE_LIMITS, rateLimitResponse } from '@/lib/rate-limit';
+import { logger } from '@/lib/logger';
 
 export async function GET() {
   const userId = await requireUserId();
@@ -29,6 +31,19 @@ export async function POST(req: Request) {
   const userId = await requireUserId();
   if (!userId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const rate = checkRateLimit({
+    key: `chat:${userId}`,
+    limit: RATE_LIMITS.chat.limit,
+    windowMs: RATE_LIMITS.chat.windowMs,
+  });
+  if (!rate.allowed) {
+    logger.warn('chat_rate_limited', {
+      userId,
+      meta: { retryAfterSeconds: rate.retryAfterSeconds },
+    });
+    return rateLimitResponse(rate, 'Too many chat questions. Please wait a moment and try again.');
   }
 
   try {
@@ -110,13 +125,21 @@ export async function POST(req: Request) {
       },
     });
 
+    logger.info('chat_query_answered', {
+      userId,
+      meta: { provider, month: selectedMonth, questionLength: parsed.data.message.length },
+    });
+
     return NextResponse.json({
       userMessage: { ...userMsg, createdAt: userMsg.createdAt.toISOString() },
       assistantMessage: { ...assistantMsg, createdAt: assistantMsg.createdAt.toISOString() },
       provider,
     });
   } catch (err) {
-    console.error('Chat error:', err);
+    logger.error('chat_query_error', {
+      userId,
+      meta: { message: err instanceof Error ? err.message : 'unknown' },
+    });
     return NextResponse.json({ error: 'Unable to answer question' }, { status: 500 });
   }
 }

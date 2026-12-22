@@ -8,12 +8,26 @@ import { getUserCategories } from '@/lib/categories';
 import { categorizeTransaction } from '@/lib/categorizer';
 import { syncUserBudgetAlerts } from '@/lib/budgets';
 import { toMonthKey } from '@/lib/format';
-import { logEvent } from '@/lib/logger';
+import { logger, logEvent } from '@/lib/logger';
+import { checkRateLimit, RATE_LIMITS, rateLimitResponse } from '@/lib/rate-limit';
 
 export async function POST(req: Request) {
   const userId = await requireUserId();
   if (!userId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const rate = checkRateLimit({
+    key: `upload:${userId}`,
+    limit: RATE_LIMITS.upload.limit,
+    windowMs: RATE_LIMITS.upload.windowMs,
+  });
+  if (!rate.allowed) {
+    logger.warn('csv_upload_rate_limited', {
+      userId,
+      meta: { retryAfterSeconds: rate.retryAfterSeconds },
+    });
+    return rateLimitResponse(rate, 'Too many CSV uploads. Please wait before uploading again.');
   }
 
   try {

@@ -120,3 +120,14 @@
 **Approach:** Documented features, dual `frontend/` + root `src/` layout, verified library links, Fraunces/DM Sans design tokens, quickstart commands for both preview and full-stack modes, env var names only, test commands, deployment/readiness links, and known limitations.
 **Output:** Updated `README.md`.
 **Status:** Done
+
+### [2026-12-22] Comprehensive Rate Limiting & Structured Logging
+**Instruction/Goal:** Add consistent rate limiting and structured logging across the API surface after re-reading all five docs (Rule 0.5).
+**Approach:**
+- Upgraded `src/lib/rate-limit.ts` with `RATE_LIMITS` presets (`authRegister` 5/15m, `authLogin` 10/15m, `upload` 10/10m, `categorize` 10/10m, `chat` 20/1m, `api` 60/1m), `rateLimitHeaders`, and `rateLimitResponse` (`429` with `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`).
+- Upgraded `src/lib/logger.ts` with `logger.info/warn/error`, `logRequest`, `requestId` support, and automatic redaction for sensitive keys (`password`, `secret`, `token`, `authorization`, `apiKey`, `cookie`).
+- Wired global per-IP rate limiting (excluding `/api/health`) and `x-request-id` tracing into `src/middleware.ts`.
+- Wired per-user rate limiting and structured events into `auth.ts`, `api/auth/register`, `api/transactions/upload`, `api/transactions/categorize`, and `api/chat`.
+- Expanded `tests/unit/rate-limit.test.ts`, added `tests/unit/logger.test.ts`, and added `TC-OBS-01` to `test-cases.md`.
+**Output:** Updated `src/lib/{rate-limit,logger,auth}.ts`, `src/middleware.ts`, `src/app/api/{auth/register,transactions/upload,transactions/categorize,chat}/route.ts`, `tests/unit/{rate-limit,logger}.test.ts`.
+**Status:** Done

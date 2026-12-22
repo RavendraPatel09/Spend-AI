@@ -6,7 +6,8 @@ import { PrismaAdapter } from '@next-auth/prisma-adapter';
 import bcrypt from 'bcryptjs';
 import { prisma } from './db';
 import { ensureDefaultCategories } from './categories';
-import { checkRateLimit } from './rate-limit';
+import { checkRateLimit, RATE_LIMITS } from './rate-limit';
+import { logger } from './logger';
 
 const providers: NextAuthOptions['providers'] = [
   CredentialsProvider({
@@ -24,20 +25,30 @@ const providers: NextAuthOptions['providers'] = [
       // Throttle brute-force login attempts per account (10 per 15 min)
       const limit = checkRateLimit({
         key: `login:${email}`,
-        limit: 10,
-        windowMs: 15 * 60 * 1000,
+        limit: RATE_LIMITS.authLogin.limit,
+        windowMs: RATE_LIMITS.authLogin.windowMs,
       });
       if (!limit.allowed) {
+        logger.warn('auth_login_rate_limited', {
+          meta: { retryAfterSeconds: limit.retryAfterSeconds },
+        });
         return null;
       }
 
       const user = await prisma.user.findUnique({ where: { email } });
-      if (!user || !user.passwordHash) return null;
+      if (!user || !user.passwordHash) {
+        logger.warn('auth_login_failed', { meta: { reason: 'user_not_found' } });
+        return null;
+      }
 
       const valid = await bcrypt.compare(password, user.passwordHash);
-      if (!valid) return null;
+      if (!valid) {
+        logger.warn('auth_login_failed', { userId: user.id, meta: { reason: 'invalid_password' } });
+        return null;
+      }
 
       await ensureDefaultCategories();
+      logger.info('auth_login_success', { userId: user.id, meta: { provider: 'credentials' } });
 
       return {
         id: user.id,
